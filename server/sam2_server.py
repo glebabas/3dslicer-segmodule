@@ -48,11 +48,18 @@ SAM2_SMALL_URL = "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.
 _LOCK = threading.Lock()
 _PREDICTOR = None
 _DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-_AMP_DTYPE = (
-    torch.bfloat16
-    if (_DEVICE == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8)
-    else torch.float16
-)
+# Pascal consumer/mining GPUs (sm_61, e.g. P104-100 / GTX 1080) have 1:64 FP16 throughput,
+# so FP32 (autocast disabled) is ~20x faster than FP16 on sm<70!
+if _DEVICE == "cuda":
+    _cc_major, _cc_minor = torch.cuda.get_device_capability(0)
+    if _cc_major >= 8:
+        _AMP_DTYPE = torch.bfloat16
+    elif _cc_major == 7:
+        _AMP_DTYPE = torch.float16
+    else:
+        _AMP_DTYPE = None  # Pure FP32 for Pascal sm_61
+else:
+    _AMP_DTYPE = None
 _CKPT_DIR = Path(os.environ.get("SAM2_CKPT_DIR", str(SERVER_DIR / "checkpoints")))
 _LOGIT_CACHE: dict[str, dict] = {}
 
@@ -164,7 +171,11 @@ def propagate_from_user_slices(
         roi_h, roi_w = y1 - y0, x1 - x0
         num_z = vol_yxz.shape[2]
 
-        amp_ctx = torch.autocast("cuda", dtype=_AMP_DTYPE) if _DEVICE == "cuda" else torch.autocast("cpu", enabled=False)
+        amp_ctx = (
+            torch.autocast("cuda", dtype=_AMP_DTYPE)
+            if (_DEVICE == "cuda" and _AMP_DTYPE is not None)
+            else torch.autocast("cpu", enabled=False)
+        )
         with amp_ctx:
             state = init_state_from_volume_roi(predictor, vol_yxz, roi)
             for c, plist in prompts_info.items():
