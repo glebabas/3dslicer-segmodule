@@ -50,7 +50,7 @@ _PREDICTOR = None
 _DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 _AMP_DTYPE = (
     torch.bfloat16
-    if (_DEVICE == "cuda" and getattr(torch.cuda, "is_bf16_supported", lambda: False)())
+    if (_DEVICE == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8)
     else torch.float16
 )
 _CKPT_DIR = Path(os.environ.get("SAM2_CKPT_DIR", str(SERVER_DIR / "checkpoints")))
