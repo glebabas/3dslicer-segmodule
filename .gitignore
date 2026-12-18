@@ -1,0 +1,58 @@
+# Python & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.Python
+build/
+dist/
+venv/
+.venv/
+env/
+
+# Model checkpoints & large binary weights (auto-downloaded on server startup)
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Medical imaging data, patient scans & temporary outputs (NEVER commit PHI/DICOM/NIfTI)
+*.nii
+*.nii.gz
+*.dcm
+*.nrrd
+*.mha
+*.mhd
+*.npz
+outputs/
+db/
+labels/
+media/
+_temp*/
+
+# SSH keys, tunnels, credentials & env files (NEVER commit remote kit keys)
+*.pem
+*.key
+*slicer_key*
+known_hosts
+.env
+.env.*
+*.secret
+
+# Test artifacts, logs & spreadsheets
+*.log
+*.csv
+*.xlsx
+e2e_test_result.txt
+_opacity_check*
+.pytest_cache/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

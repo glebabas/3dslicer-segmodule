@@ -1,0 +1,8 @@
+# Server dependencies for KOLENI SAM2.1-Small 3D Slicer Propagation Daemon
+# Install PyTorch for your CUDA version first, e.g.:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+sam2>=1.1.0
+numpy>=1.26.0
+scipy>=1.11.0
+nibabel>=5.0.0
+Pillow>=10.0.0
