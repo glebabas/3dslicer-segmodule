@@ -1619,7 +1619,7 @@ class KoleniSAM2Logic(ScriptedLoadableModuleLogic):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=240) as resp:
                 resp_bytes = resp.read()
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")

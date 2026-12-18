@@ -1,0 +1,18 @@
+[Unit]
+Description=KOLENI SAM2.1-Small 3D Slicer Propagation Server (port 8002)
+After=network.target monailabel-web.service
+
+[Service]
+User=koleni
+Group=koleni
+WorkingDirectory=/home/koleni/3dslicer-segmodule
+Environment=CUDA_VISIBLE_DEVICES=0
+Environment=PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+Environment=PYTHONUNBUFFERED=1
+OOMScoreAdjust=600
+ExecStart=/home/koleni/sam2-venv/bin/python /home/koleni/3dslicer-segmodule/server/sam2_server.py --host 127.0.0.1 --port 8002
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

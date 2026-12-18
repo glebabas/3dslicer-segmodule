@@ -1,0 +1,16 @@
+[Unit]
+Description=KOLENI SAM2 Reverse SSH Tunnel to RU VPS (port 18002)
+After=network-online.target koleni-sam2.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=koleni
+Group=koleni
+Environment=AUTOSSH_GATETIME=0
+ExecStart=/usr/bin/autossh -M 0 -N -i /home/koleni/.ssh/autossh_ed25519 -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/home/koleni/.ssh/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -R 127.0.0.1:18002:127.0.0.1:8002 tunnel@91.212.150.206
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
